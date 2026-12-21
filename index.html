@@ -901,10 +901,21 @@
             });
         }
 
+        // Default (original) placement for each media item = the value attribute in the HTML
+        const MEDIA_POSITION_INPUTS = {
+            logo: ['inputLogoSize'],
+            stamp: ['inputStampSize', 'inputStampOpacity', 'inputStampX', 'inputStampY'],
+            signature: ['inputSigSize', 'inputSigX', 'inputSigY']
+        };
+
         function resetSingleMedia(type) {
             localStorage.removeItem(STORAGE_KEY_MEDIA[type]);
             applyMedia(type, null);
-            showToast('تمت استعادة التصميم الافتراضي');
+            // Put size / opacity / position back at the original spot, then save it permanently
+            (MEDIA_POSITION_INPUTS[type] || []).forEach(id => { $(id).value = $(id).defaultValue; });
+            syncAll();
+            saveStateToStorage(false);
+            showToast('تمت استعادة الشكل والمكان الأصلي وحُفظ بشكل دائم');
         }
 
         function clearAllSavedMedia() {
