@@ -1201,13 +1201,36 @@ function wtPrepare(){
   return wtWarm;
 }
 window.addEventListener('load',()=>setTimeout(wtPrepare,1500));
+// يكتشف الصورة الفارغة: مكان الشعار (يظهر دائمًا في الترويسة) يجب أن يحوي حبرًا
+async function wtLooksBlank(blob){
+  try{
+    const doc=$('a4Document').getBoundingClientRect();
+    const el=[$('docLogoImg'),$('docLogoSvg')].find(e=>e&&!e.classList.contains('hidden')&&e.getBoundingClientRect().width>0);
+    if(!el||!doc.width) return false;
+    const r=el.getBoundingClientRect(), bm=await createImageBitmap(blob), w=240, h=Math.round(240*bm.height/bm.width);
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    const x=c.getContext('2d',{willReadFrequently:true}); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(bm,0,0,w,h);
+    const rx=Math.max(0,Math.round((r.left-doc.left)/doc.width*w)), ry=Math.max(0,Math.round((r.top-doc.top)/doc.height*h));
+    const rw=Math.max(1,Math.min(w-rx,Math.round(r.width/doc.width*w))), rh=Math.max(1,Math.min(h-ry,Math.round(r.height/doc.height*h)));
+    const d=x.getImageData(rx,ry,rw,rh).data; let n=0;
+    for(let i=0;i<d.length;i+=4) if(d[i]+d[i+1]+d[i+2]<600) n++;
+    return n/(d.length/4)<0.05;
+  }catch(e){ return false; }
+}
 async function wtImage(name){
   await wtPrepare();
-  // دقة عالية: x4 (x3 على آيفون) مع الرجوع لدقة أقل إن لم يدعمها الجهاز
+  const node=$('a4Document');
+  const render=async r=>{ try{ return await htmlToImage.toBlob(node,wtOpts(r)); }catch(e){ return null; } };
+  // تمريرة تمهيدية صغيرة تحمّل الخطوط والصور داخل الرسم (وإلا قد يخرج الكتاب فارغًا)
+  let warm=null;
+  for(let k=0;k<3;k++){ const w=await render(1); if(w&&!(await wtLooksBlank(w))){ warm=w; break; } }
+  // دقة عالية x3 (ارتفاع 3369 بكسل، ضمن حدود الجوالات) ثم x2، وإن فشلا نستعمل التمريرة التمهيدية
   let blob=null;
-  for(const r of (wtIsSafari?[3,2]:[4,3,2])){
-    try{ blob=await htmlToImage.toBlob($('a4Document'),wtOpts(r)); if(blob&&blob.size>5000) break; }catch(e){ blob=null; }
+  for(const r of [3,2]){
+    const b=await render(r);
+    if(b&&b.size>5000&&!(await wtLooksBlank(b))){ blob=b; break; }
   }
+  if(!blob) blob=warm;
   if(!blob) throw new Error('render');
   const url=URL.createObjectURL(blob), file=new File([blob],name,{type:'image/png'});
   const a=document.createElement('a'); a.href=url; a.download=name; a.click();
