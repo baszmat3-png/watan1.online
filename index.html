@@ -1130,7 +1130,7 @@ async function wtSaveLetter(){
   try{
     saveStateToStorage(false);
     const state=JSON.parse(localStorage.getItem(STORAGE_KEY_STATE));
-    const person=$('inputRecipient').value.trim();
+    const person=(wtKind()&&$('wtName').value.trim())||$('inputRecipient').value.trim();
     if(!person) throw new Error('اكتب اسم الشخص أولاً');
     const sig=wtSig();
     const n=sig===wtLast.sig?wtLast.n:await wtRpc('wt_save',{r:{direction:$('wtDir').value,template:wtTemplate,person,phone:$('wtPhone').value,title:$('inputSubject').value,body:$('inputBody').value,photo:wtTemplate==='member'?wtPhoto:'',data:state}});
@@ -1158,7 +1158,7 @@ async function wtOpen(id){
     localStorage.setItem(STORAGE_KEY_STATE,JSON.stringify(l.data));
     loadSavedData(); wtTemplate=l.template||''; wtPhoto=l.photo||'';
     $('wtDir').value=l.direction; $('wtPhone').value=l.phone||'';
-    syncAll(); wtShowPhoto(); wtLinks(); wtLast={sig:wtSig(),n:l.number}; showToast('فُتح الكتاب رقم '+l.number);
+    syncAll(); wtShowPhoto(); wtFields(true); wtLinks(); wtLast={sig:wtSig(),n:l.number}; showToast('فُتح الكتاب رقم '+l.number);
   }catch(e){ alert(e.message); }
 }
 // تنظيف القيم القديمة المحفوظة في المتصفح
@@ -1181,6 +1181,33 @@ wtLinks();
     $('inputDateEn').value=en; $('inputDateAr').value=toAr(en); syncAll(); saveStateToStorage(false); cal.value='';
   });
 });
+// خانات الرتبة والاسم والمنصب
+const wtBox=document.createElement('div'); wtBox.className='space-y-2';
+const wtF='w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-xl';
+wtBox.innerHTML=[['wtRank','الرتبة'],['wtName','الاسم الكامل'],['wtPos','المنصب']].map(([i,l])=>'<label class="block text-xs font-bold text-slate-700">'+l+'<input id="'+i+'" type="text" class="'+wtF+' mt-1"></label>').join('');
+const wtAnchor=$('inputRecipient').parentNode; wtAnchor.parentNode.insertBefore(wtBox,wtAnchor);
+const wtKind=()=>{const s=$('inputSubject').value; return s.includes('انتماء')?'member':s.includes('تأييد')?'support':/شكر|تهنئة/.test(s)?'rank':'';};
+function wtFields(clear){
+  const k=wtKind();
+  wtBox.classList.toggle('hidden',!k);
+  ['wtRank','wtPos'].forEach(i=>$(i).parentNode.classList.toggle('hidden',k!=='rank'));
+  if(clear) ['wtRank','wtName','wtPos'].forEach(i=>$(i).value='');
+}
+function wtCompose(){
+  const k=wtKind(), r=$('wtRank').value.trim(), n=$('wtName').value.trim(), pos=$('wtPos').value.trim();
+  if(k==='rank') $('inputRecipient').value=['السيد',r,n,'المحترم'].filter(Boolean).join(' ')+(pos?' - '+pos:'');
+  if(k==='support') $('inputBody').value=PRESETS.support.body.replace('السيد المذكور أعلاه',n?'السيد '+n:'السيد المذكور أعلاه');
+  if(k==='member'){
+    $('inputRecipient').value='الإعلامي '+(n||'(الاسم الكامل)');
+    $('inputBody').value=$('inputBody').value.replace(/اسم العضو وتوقيعه:.*$/,'اسم العضو وتوقيعه: '+(n?n+'  ':'')+'........................');
+  }
+  syncAll(); saveStateToStorage(false);
+}
+['wtRank','wtName','wtPos'].forEach(i=>$(i).addEventListener('input',wtCompose));
+document.querySelectorAll('[onclick^="applyPreset"],[onclick^="wtPreset"]').forEach(b=>b.addEventListener('click',()=>wtFields(true)));
+$('inputSubject').addEventListener('input',()=>wtFields(false));
+if(!wtTemplate&&wtKind()==='member'){wtTemplate='member'; wtShowPhoto();}
+wtFields(true);
 </script>
 </body>
 </html>
