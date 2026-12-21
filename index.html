@@ -1145,11 +1145,27 @@ $('wtPhotoFile').addEventListener('change',async e=>{
   c.getContext('2d').drawImage(b,0,0,c.width,c.height); wtPhoto=c.toDataURL('image/jpeg',.85); wtShowPhoto();
 });
 ['wtPhone','inputWhatsapp'].forEach(i=>$(i).addEventListener('input',wtLinks));
+const wtIsSafari=/iP(hone|ad|od)|^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+let wtFontCss=null, wtWarm=null;
+function wtOpts(){
+  return {width:794,height:1123,pixelRatio:2,backgroundColor:'#fff',style:{transform:'none'},
+    filter:x=>!(x.classList&&x.classList.contains('hidden')),
+    ...(wtFontCss?{fontEmbedCSS:wtFontCss}:{})};
+}
+// تجهيز مسبق (مرة واحدة): تحميل الخطوط وتخزينها كي لا تُجلب من الإنترنت في كل حفظ
+function wtPrepare(){
+  if(wtWarm) return wtWarm;
+  wtWarm=(async()=>{
+    try{ await document.fonts.ready; wtFontCss=await htmlToImage.getFontEmbedCSS($('a4Document')); }catch(e){ wtFontCss=null; }
+    // سفاري فقط: التمريرة الأولى تحمّل الصور
+    if(wtIsSafari){ try{ await htmlToImage.toBlob($('a4Document'),wtOpts()); }catch(e){} }
+  })();
+  return wtWarm;
+}
+window.addEventListener('load',()=>setTimeout(wtPrepare,1500));
 async function wtImage(name){
-  await document.fonts.ready;
-  const o={width:794,height:1123,pixelRatio:2,backgroundColor:'#fff',style:{transform:'none'},filter:x=>!(x.classList&&x.classList.contains('hidden'))};
-  await htmlToImage.toBlob($('a4Document'),o); // المرة الأولى تحمّل الصور في سفاري
-  const blob=await htmlToImage.toBlob($('a4Document'),o);
+  await wtPrepare();
+  const blob=await htmlToImage.toBlob($('a4Document'),wtOpts());
   const url=URL.createObjectURL(blob), file=new File([blob],name,{type:'image/png'});
   const a=document.createElement('a'); a.href=url; a.download=name; a.click();
   const box=document.createElement('div');
@@ -1167,7 +1183,7 @@ async function wtImage(name){
 let wtLast={sig:'',n:0};
 const wtSig=()=>{saveStateToStorage(false); const s=JSON.parse(localStorage.getItem(STORAGE_KEY_STATE)); delete s.numberAr; delete s.numberEn; return JSON.stringify([s,$('wtDir').value,$('wtPhone').value,wtTemplate,wtPhoto]);};
 async function wtSaveLetter(){
-  const btn=$('wtSave'); btn.disabled=true;
+  const btn=$('wtSave'); btn.disabled=true; const btnHtml=btn.innerHTML; btn.textContent='جارٍ الحفظ...'; wtPrepare();
   try{
     saveStateToStorage(false);
     const state=JSON.parse(localStorage.getItem(STORAGE_KEY_STATE));
@@ -1180,7 +1196,7 @@ async function wtSaveLetter(){
     wtLast={sig,n}; showToast('تم الحفظ برقم '+n);
     try{ await wtImage('كتاب-'+n+'.png'); }catch(e){ alert('حُفظ الكتاب برقم '+n+' لكن تعذر إنشاء الصورة. استخدم الطباعة.'); }
   }catch(e){ alert(e.message); }
-  btn.disabled=false;
+  btn.innerHTML=btnHtml; btn.disabled=false;
 }
 const wtEsc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function wtRender(){
