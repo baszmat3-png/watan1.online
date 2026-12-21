@@ -1139,7 +1139,17 @@ let wtTemplate='', wtPhoto='', wtRows=[];
 async function wtRpc(fn, args){
   const p=localStorage.getItem('wt_pass')||prompt('أدخل رمز دخول المنصة');
   if(!p) throw new Error('لم يُدخل الرمز');
-  const r=await fetch(WT_URL+fn,{method:'POST',headers:{apikey:WT_KEY,'Content-Type':'application/json'},body:JSON.stringify({p,...args})});
+  // القراءة تُعاد تلقائيًا عند انقطاع الشبكة؛ الحفظ والتعديل والحذف لا تُعاد حتى لا يتكرر الكتاب
+  const safe=(fn==='wt_list'||fn==='wt_get');
+  let r;
+  for(let k=0;;k++){
+    try{ r=await fetch(WT_URL+fn,{method:'POST',headers:{apikey:WT_KEY,'Content-Type':'application/json'},body:JSON.stringify({p,...args})}); break; }
+    catch(e){
+      if(safe&&k<2){ await new Promise(z=>setTimeout(z,1200*(k+1))); continue; }
+      throw new Error(safe?'لا يوجد اتصال بالإنترنت. تحقق من الشبكة ثم أعد المحاولة.'
+        :'لا يوجد اتصال بالإنترنت، فلم يتأكد الحفظ.\nتحقق من الشبكة، وراجع تبويب «الصادر والوارد» هل ظهر الكتاب قبل أن تعيد الحفظ (حتى لا يتكرر). بياناتك في الصفحة لم تُمسح.');
+    }
+  }
   const d=await r.json();
   if(!r.ok){ if(d.message==='bad_pass'){localStorage.removeItem('wt_pass'); throw new Error('الرمز غير صحيح');} throw new Error('تعذر الاتصال بقاعدة البيانات'); }
   localStorage.setItem('wt_pass',p); return d;
