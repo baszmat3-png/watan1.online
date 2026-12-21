@@ -246,6 +246,12 @@
                         <button type="button" onclick="applyPreset('official')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy hover:bg-navy hover:text-white transition">مخاطبة رسمية</button>
                         <button type="button" onclick="applyPreset('support')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy hover:bg-navy hover:text-white transition">تأييد</button>
                         <button type="button" onclick="applyPreset('invite')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy hover:bg-navy hover:text-white transition">دعوة</button><button type="button" onclick="wtPreset('cmdA')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy">شكر قائد: رسمي</button><button type="button" onclick="wtPreset('cmdB')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy">شكر قائد: إنجاز أمني</button><button type="button" onclick="wtPreset('cmdC')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy">شكر قائد: مختصر</button><button type="button" onclick="wtPreset('member')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy">نموذج انتماء</button>
+                        <button type="button" onclick="applyPreset('thanksGeneral')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy hover:bg-navy hover:text-white transition">شكر عام</button>
+                        <button type="button" onclick="applyPreset('thanksMedia')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy hover:bg-navy hover:text-white transition">شكر لإعلامي</button>
+                        <button type="button" onclick="applyPreset('thanksSheikh')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy hover:bg-navy hover:text-white transition">شكر لشيخ عشيرة</button>
+                        <button type="button" onclick="applyPreset('congratsPost')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy hover:bg-navy hover:text-white transition">مباركة بمنصب</button>
+                        <button type="button" onclick="applyPreset('congratsPromo')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy hover:bg-navy hover:text-white transition">مباركة بترقية</button>
+                        <button type="button" onclick="applyPreset('congratsGeneral')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-navy hover:bg-navy hover:text-white transition">مباركة عامة</button>
                     </div>
                 </div>
 
@@ -709,6 +715,30 @@
                 subject: 'م/ دعوة رسمية',
                 recipient: 'السيد الأستاذ المحترم',
                 body: 'تتشرف مؤسسة درع الوطن بدعوة سيادتكم لحضور الندوة الوطنية المزمع إقامتها في مقر المؤسسة، مثمنين حضوركم الكريم ومشاركتكم الفاعلة.'
+            },
+            thanksGeneral: {
+                subject: 'م/ شكر وتقدير',
+                body: 'تتقدم مؤسسة درع الوطن لمساندة الدولة والقوات المسلحة العراقية، بوافر الشكر وعظيم التقدير إلى سيادتكم، تثميناً لجهودكم المخلصة ومواقفكم الوطنية الداعمة لمسيرة العمل المؤسسي وخدمة الصالح العام.\n\nإن ما تبذلونه من عطاءٍ وتفانٍ يعكس روح المسؤولية العالية والانتماء الأصيل لعراقنا الحبيب، ويُسهم بشكل فاعل في تعزيز قيم التعاون والبناء والاستقرار.\n\nسائلين المولى عز وجل أن يوفقكم ويسدد خطاكم، وأن يديم عليكم موفور الصحة والعافية لمواصلة مسيرة العطاء والتميز.\n\nمع خالص الاحترام والتقدير.'
+            },
+            thanksMedia: {
+                subject: 'م/ شكر وتقدير',
+                body: 'تتشرف مؤسسة درع الوطن برئاسة عباس محمد الزماط بتقديم أسمى آيات الشكر والتقدير إلى حضرتكم، تقديراً لدوركم الإعلامي المهني والمشرف في نقل الحقيقة، ومساندة الدولة والقوات المسلحة العراقية، والتصدي للشائعات بمسؤولية وطنية عالية.\n\nلقد أثبتم أن الكلمة الصادقة والمنبر الهادف يمثلان خط الدفاع الأول عن أمن المجتمع ووحدته، مما يستوجب الإشادة والتكريم.\n\nمتمنين لكم دوام التوفيق والتألق في مسيرتكم الإعلامية خدمةً للعراق وشعبه الكريم.\n\nوتقبلوا فائق التقدير والاحترام.'
+            },
+            thanksSheikh: {
+                subject: 'م/ شكر وتقدير',
+                body: 'تتقدم مؤسسة درع الوطن لمساندة الدولة والقوات المسلحة العراقية، بخالص الشكر والاعتزاز إلى جنابكم الكريم، تثميناً لدوركم العشائري والاجتماعي الأصيل في تعزيز السلم الأهلي، ووأد الفتن، وإسناد الأجهزة الأمنية ومؤسسات الدولة في فرض هيبة القانون.\n\nإن مواقفكم المشرفة تمثل امتداداً لتاريخ العشائر العراقية الأصيلة في الوقوف صفاً واحداً مع الوطن في مختلف الظروف.\n\nداعين المولى القدير أن يحفظكم ويديم عليكم الصحة والسداد، وأن يوفقكم لكل ما فيه خير البلاد والعباد.\n\nوالله ولي التوفيق.'
+            },
+            congratsPost: {
+                subject: 'م/ تهنئة ومباركة',
+                body: 'تتقدم مؤسسة درع الوطن لمساندة الدولة والقوات المسلحة العراقية، برئاسة عباس محمد الزماط، بأسمى آيات التهاني والتبريكات إلى سيادتكم بمناسبة تسنمكم منصبكم الجديد، معربين عن اعتزازنا بهذه الثقة المستحقة التي جاءت تتويجاً لكفاءتكم ومهنيتكم العالية.\n\nسائلين المولى عز وجل أن يوفقكم ويسدد خطاكم في أداء مهامكم الجديدة، وأن يعينكم على حمل الأمانة وخدمة عراقنا الحبيب وأبناء شعبنا الكريم.\n\nألف مبارك، متمنين لكم دوام التوفيق والسداد.'
+            },
+            congratsPromo: {
+                subject: 'م/ تهنئة ومباركة بالترقية',
+                body: 'بمشاعر يغمرها الفخر والاعتزاز، تتقدم مؤسسة درع الوطن بأحر التهاني وأصدق التبريكات إلى سيادتكم بمناسبة ترقيتكم المستحقة، والتي تعكس ما تبذلونه من جهود بطولية وتفانٍ مخلص في سبيل حماية الوطن وصون أمنه واستقراره.\n\nنبارك لكم هذا الإنجاز المشرف، ونسأل الله العلي القدير أن تكون هذه الترقية حافزاً لمزيد من العطاء والنجاح في خدمة مؤسستنا العسكرية والأمنية الباسلة.\n\nودمتم ذخراً للعراق وشعبه الكريم.'
+            },
+            congratsGeneral: {
+                subject: 'م/ تهنئة ومباركة',
+                body: 'تتشرف مؤسسة درع الوطن برئاسة عباس محمد الزماط برفع أسمى آيات التهاني والتبريكات إلى جنابكم الكريم بمناسبة (اكتب المناسبة هنا)، سائلين المولى عز وجل أن يديم عليكم نعمة الصحة والعافية، وأن يكلل مسيرتكم بالنجاح والتميز الدائم.\n\nمع تمنياتنا لكم بمزيد من التقدم والازدهار في خدمة الوطن والمجتمع.\n\nوتقبلوا فائق التقدير والاحترام.'
             }
         };
 
@@ -831,7 +861,7 @@
             const p = PRESETS[key];
             if (!p) return;
             $('inputSubject').value = p.subject;
-            $('inputRecipient').value = p.recipient;
+            if (p.recipient !== undefined) $('inputRecipient').value = p.recipient;
             $('inputBody').value = p.body;
             syncAll();
             showToast('تم تطبيق نموذج: ' + p.subject);
