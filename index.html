@@ -1287,8 +1287,19 @@ function wtRender(){
     const u=wtWa(r.phone);
     return '<div class="border border-slate-200 rounded-xl p-3 text-xs"><div class="font-bold text-navy">'+(r.direction==='incoming'?'وارد':'صادر')+' رقم '+r.number+'، '+r.letter_date+'</div><div class="font-bold">'+wtEsc(r.person_name)+'</div><div>'+wtEsc(r.title)+'</div>'+
     (r.phone?'<div>'+wtEsc(r.phone)+(u?' <a target="_blank" href="'+u+'" aria-label="واتساب" style="color:#25D366;font-size:20px"><i class="fa-brands fa-whatsapp"></i></a>':'')+'</div>':'')+
-    '<button type="button" class="mt-1 underline text-inkBlue" onclick="wtOpen(\''+r.id+'\')">فتح الكتاب</button></div>';
+    '<div class="flex items-center justify-between mt-1"><button type="button" class="underline text-inkBlue" onclick="wtOpen(\''+r.id+'\')">فتح الكتاب</button>'+
+    '<button type="button" class="font-bold text-burgundy border border-burgundy rounded-lg px-3 py-1" onclick="wtDelete(\''+r.id+'\')"><i class="fa-solid fa-trash ml-1"></i>حذف</button></div></div>';
   }).join('')||'<p class="text-xs text-slate-500">لا توجد كتب محفوظة بعد.</p>';
+}
+async function wtDelete(id){
+  const r=wtRows.find(x=>x.id===id); if(!r) return;
+  if(!confirm('حذف '+(r.direction==='incoming'?'الوارد':'الصادر')+' رقم '+r.number+' ('+r.person_name+') نهائيًا؟\nلا يمكن التراجع عن الحذف.')) return;
+  try{
+    await wtRpc('wt_delete',{i:id});
+    wtRows=wtRows.filter(x=>x.id!==id); wtRender();
+    if(wtLast.n===r.number) wtLast={sig:'',n:0};
+    showToast('تم حذف الكتاب رقم '+r.number);
+  }catch(e){ alert(e.message); }
 }
 async function wtLoad(){ try{ wtRows=await wtRpc('wt_list',{}); wtRender(); }catch(e){ $('wtList').textContent=e.message; } }
 async function wtOpen(id){
