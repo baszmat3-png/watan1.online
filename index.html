@@ -771,7 +771,10 @@
             $('docNumberEn').textContent = $('inputNumberEn').value;
             $('docDateAr').textContent = $('inputDateAr').value;
             $('docDateEn').textContent = $('inputDateEn').value;
-            $('docGreenDate').textContent = $('inputDateAr').value;
+            // رقم ٣ يُرسم بخط Cairo ليظهر بشكله العربي الصحيح بدل شكل الخط اليدوي
+            $('docGreenDate').innerHTML = $('inputDateAr').value
+                .replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+                .replace(/[٣۳3]/g, '<span style="font-family:Cairo,sans-serif;font-weight:700">٣</span>');
             $('docSubject').textContent = $('inputSubject').value;
             $('docRecipient').textContent = $('inputRecipient').value;
             $('docBody').textContent = $('inputBody').value;
