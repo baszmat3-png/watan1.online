@@ -1252,16 +1252,39 @@ async function wtImage(name){
 let wtLast={sig:'',n:0};
 const wtSig=()=>{saveStateToStorage(false); const s=JSON.parse(localStorage.getItem(STORAGE_KEY_STATE)); delete s.numberAr; delete s.numberEn; return JSON.stringify([s,$('wtDir').value,$('wtPhone').value,wtTemplate,wtPhoto]);};
 // بعد الحفظ: الرقم يزداد تلقائيًا والحقول تعود كما كانت قبل كتابة الأسماء
-function wtAfterSave(n){
+function wtAfterSave(n,restore){
   const b=document.querySelector('.preset-active');
   $('wtPhone').value=''; wtPhoto='';
   if(b) b.click(); else wtFields(true);
   if(wtKind()) wtCompose(); // يعيد خانة المرسل إليه (وما يتبعها) إلى حالتها قبل كتابة الاسم
-  const next=Number(n)+1;
-  $('inputNumberAr').value='م.ر / '+toAr(String(next)); $('inputNumberEn').value='M.R / '+next;
+  if(restore){ $('inputNumberAr').value=restore.ar; $('inputNumberEn').value=restore.en; }
+  else { const next=Number(n)+1; $('inputNumberAr').value='م.ر / '+toAr(String(next)); $('inputNumberEn').value='M.R / '+next; }
   wtLast={sig:'',n:0};
   wtShowPhoto(); wtLinks(); syncAll(); saveStateToStorage(false);
 }
+let wtEditing=null;
+const wtSaveHtml=$('wtSave').innerHTML;
+const wtEditBar=document.createElement('div');
+wtEditBar.style.display='none';
+wtEditBar.className='flex items-center justify-between gap-2 rounded-xl border-2 border-gold bg-amber-50 p-3 text-xs font-bold text-navy';
+wtEditBar.innerHTML='<span id="wtEditTxt"></span><button type="button" class="rounded-lg border border-navy px-3 py-1">إلغاء التعديل</button>';
+$('tabContent').insertBefore(wtEditBar,$('tabContent').firstChild);
+function wtEditUi(on){
+  wtEditBar.style.display=on?'flex':'none';
+  if(on) $('wtEditTxt').textContent='وضع التعديل: الكتاب رقم '+wtEditing.number+' (يُحفظ بنفس الرقم)';
+  $('wtSave').innerHTML=on?'<i class="fa-solid fa-floppy-disk"></i> حفظ التعديل وتنزيل الصورة':wtSaveHtml;
+}
+async function wtEdit(id){
+  const prev=wtEditing?wtEditing.prev:{ar:$('inputNumberAr').value,en:$('inputNumberEn').value};
+  const l=await wtOpen(id); if(!l) return;
+  wtEditing={id,number:l.number,prev}; wtEditUi(true);
+  document.querySelector('[data-tab="tabContent"]').click();
+}
+function wtCancelEdit(){
+  if(!wtEditing) return;
+  const ed=wtEditing; wtEditing=null; wtEditUi(false); wtAfterSave(ed.number,ed.prev);
+}
+wtEditBar.querySelector('button').onclick=wtCancelEdit;
 async function wtSaveLetter(){
   const btn=$('wtSave'); btn.disabled=true; const btnHtml=btn.innerHTML; btn.textContent='جارٍ الحفظ...'; wtPrepare();
   try{
@@ -1270,15 +1293,21 @@ async function wtSaveLetter(){
     const person=(wtKind()&&$('wtName').value.trim())||$('inputRecipient').value.trim();
     if(!person) throw new Error('اكتب اسم الشخص أولاً');
     const sig=wtSig();
-    const n=sig===wtLast.sig?wtLast.n:await wtRpc('wt_save',{r:{direction:$('wtDir').value,template:wtTemplate,person,phone:$('wtPhone').value,title:$('inputSubject').value,body:$('inputBody').value,photo:wtTemplate==='member'?wtPhoto:'',data:state}});
+    const payload={direction:$('wtDir').value,template:wtTemplate,person,phone:$('wtPhone').value,title:$('inputSubject').value,body:$('inputBody').value,photo:wtTemplate==='member'?wtPhoto:'',data:state};
+    let n;
+    if(wtEditing) n=sig===wtLast.sig?wtEditing.number:await wtRpc('wt_update',{i:wtEditing.id,r:payload});   // تعديل: نفس الرقم
+    else n=sig===wtLast.sig?wtLast.n:await wtRpc('wt_save',{r:payload});
     $('inputNumberAr').value='م.ر / '+toAr(String(n)); $('inputNumberEn').value='M.R / '+n;
     syncAll(); saveStateToStorage(false);
-    wtLast={sig,n}; showToast('تم الحفظ برقم '+n);
+    wtLast={sig,n}; showToast(wtEditing?'تم حفظ التعديل على الكتاب رقم '+n:'تم الحفظ برقم '+n);
     let imgOk=false;
     try{ await wtImage('كتاب-'+n+'.png'); imgOk=true; }catch(e){ alert('حُفظ الكتاب برقم '+n+' لكن تعذر إنشاء الصورة. استخدم الطباعة.'); }
-    if(imgOk) wtAfterSave(n);
+    if(imgOk){
+      if(wtEditing){ const ed=wtEditing; wtEditing=null; wtEditUi(false); wtAfterSave(n,ed.prev); }
+      else wtAfterSave(n);
+    }
   }catch(e){ alert(e.message); }
-  btn.innerHTML=btnHtml; btn.disabled=false;
+  btn.innerHTML=wtEditing?btnHtml:wtSaveHtml; btn.disabled=false;
 }
 const wtEsc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function wtRender(){
@@ -1287,7 +1316,8 @@ function wtRender(){
     const u=wtWa(r.phone);
     return '<div class="border border-slate-200 rounded-xl p-3 text-xs"><div class="font-bold text-navy">'+(r.direction==='incoming'?'وارد':'صادر')+' رقم '+r.number+'، '+r.letter_date+'</div><div class="font-bold">'+wtEsc(r.person_name)+'</div><div>'+wtEsc(r.title)+'</div>'+
     (r.phone?'<div>'+wtEsc(r.phone)+(u?' <a target="_blank" href="'+u+'" aria-label="واتساب" style="color:#25D366;font-size:20px"><i class="fa-brands fa-whatsapp"></i></a>':'')+'</div>':'')+
-    '<div class="flex items-center justify-between mt-1"><button type="button" class="underline text-inkBlue" onclick="wtOpen(\''+r.id+'\')">فتح الكتاب</button>'+
+    '<div class="flex items-center gap-2 mt-2"><button type="button" class="underline text-inkBlue ml-auto" onclick="wtOpen(\''+r.id+'\')">فتح الكتاب</button>'+
+    '<button type="button" class="font-bold text-navy border border-navy rounded-lg px-3 py-1" onclick="wtEdit(\''+r.id+'\')"><i class="fa-solid fa-pen ml-1"></i>تعديل</button>'+
     '<button type="button" class="font-bold text-burgundy border border-burgundy rounded-lg px-3 py-1" onclick="wtDelete(\''+r.id+'\')"><i class="fa-solid fa-trash ml-1"></i>حذف</button></div></div>';
   }).join('')||'<p class="text-xs text-slate-500">لا توجد كتب محفوظة بعد.</p>';
 }
@@ -1296,6 +1326,7 @@ async function wtDelete(id){
   if(!confirm('حذف '+(r.direction==='incoming'?'الوارد':'الصادر')+' رقم '+r.number+' ('+r.person_name+') نهائيًا؟\nلا يمكن التراجع عن الحذف.')) return;
   try{
     await wtRpc('wt_delete',{i:id});
+    if(wtEditing&&wtEditing.id===id){ wtEditing=null; wtEditUi(false); }
     wtRows=wtRows.filter(x=>x.id!==id); wtRender();
     if(wtLast.n===r.number) wtLast={sig:'',n:0};
     showToast('تم حذف الكتاب رقم '+r.number);
@@ -1309,7 +1340,8 @@ async function wtOpen(id){
     loadSavedData(); wtTemplate=l.template||''; wtPhoto=l.photo||'';
     $('wtDir').value=l.direction; $('wtPhone').value=l.phone||'';
     syncAll(); wtShowPhoto(); wtFields(true); wtLinks(); wtLast={sig:wtSig(),n:l.number}; showToast('فُتح الكتاب رقم '+l.number);
-  }catch(e){ alert(e.message); }
+    return l;
+  }catch(e){ alert(e.message); return null; }
 }
 // تنظيف القيم القديمة المحفوظة في المتصفح
 ['inputRecipient','inputBody'].forEach(i=>{ $(i).value=$(i).value.replace('اللواء علي كامل الحسناوي ','').replace(' / الشيخ',''); });
