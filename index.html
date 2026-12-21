@@ -483,7 +483,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">العنوان في التذييل</label>
-                    <input id="inputAddress" type="text" value="العنوان: بغداد - القادسية - المجمع الرئاسي" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-gold focus:border-navy outline-none">
+                    <input id="inputAddress" type="text" value="العنوان: بغداد - الجادرية - المربع الرئاسي" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-gold focus:border-navy outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">رقم الواتس اب للتواصل</label>
@@ -664,7 +664,7 @@
                 </div>
                 <!-- Bottom Navy Blue Footer Bar with Gold Accent (Inside Frame) -->
                 <footer class="mx-[-34px] border-t-4 border-gold bg-navy text-white text-center py-2.5 px-4 flex items-center justify-center gap-4 text-[13px] font-bold">
-                    <span id="docAddress">العنوان: بغداد - القادسية - المجمع الرئاسي</span>
+                    <span id="docAddress">العنوان: بغداد - الجادرية - المربع الرئاسي</span>
                     <span class="text-gold">|</span>
                     <span><a id="docWaLink" target="_blank" style="color:#25D366"><i class="fa-brands fa-whatsapp"></i></a> الواتس اب: <span id="docWhatsapp" dir="ltr" class="inline-block">07764100065</span></span>
                 <span class="text-gold">|</span>
@@ -990,6 +990,8 @@
                 if (s.presidentName !== undefined) $('inputPresidentName').value = s.presidentName;
                 if (s.presidentTitle !== undefined) $('inputPresidentTitle').value = s.presidentTitle;
                 if (s.copyMargin !== undefined) $('inputCopyMargin').value = s.copyMargin;
+                // migrate browsers that saved the previous default address
+                if (s.address === 'العنوان: بغداد - القادسية - المجمع الرئاسي') s.address = 'العنوان: بغداد - الجادرية - المربع الرئاسي';
                 if (s.address !== undefined) $('inputAddress').value = s.address;
                 if (s.whatsapp !== undefined) $('inputWhatsapp').value = s.whatsapp;
                 if (s.logoSize !== undefined) $('inputLogoSize').value = s.logoSize;
