@@ -1050,7 +1050,7 @@
         syncAll();
         applyPreviewScale();
     </script>
-<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"></script>
 <script>
 const WT_URL='https://xlbgcvoldlmvkjlnqjun.supabase.co/rest/v1/rpc/', WT_KEY='sb_publishable_rkM-lmkkQNwEyMMDDQ_law_2p8tGvWq';
 let wtTemplate='', wtPhoto='', wtRows=[];
@@ -1106,18 +1106,25 @@ $('wtPhotoFile').addEventListener('change',async e=>{
 ['wtPhone','inputWhatsapp'].forEach(i=>$(i).addEventListener('input',wtLinks));
 async function wtImage(name){
   await document.fonts.ready;
-  const o={width:794,height:1123,pixelRatio:2,backgroundColor:'#fff',style:{transform:'none'}};
+  const o={width:794,height:1123,pixelRatio:2,backgroundColor:'#fff',style:{transform:'none'},filter:x=>!(x.classList&&x.classList.contains('hidden'))};
   await htmlToImage.toBlob($('a4Document'),o); // المرة الأولى تحمّل الصور في سفاري
   const blob=await htmlToImage.toBlob($('a4Document'),o);
   const url=URL.createObjectURL(blob), file=new File([blob],name,{type:'image/png'});
   const a=document.createElement('a'); a.href=url; a.download=name; a.click();
   const box=document.createElement('div');
-  box.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(13,27,48,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px';
-  box.innerHTML='<img src="'+url+'" style="max-height:70%;max-width:100%"><p style="color:#fff;font-size:13px">إذا لم تنزل الصورة اضغط «حفظ في الهاتف» أو اضغط مطولاً على الصورة</p><button class="bg-gold text-navy font-bold rounded-xl px-5 py-2">حفظ في الهاتف</button><button style="color:#fff">إغلاق</button>';
-  const [s,x]=box.querySelectorAll('button');
+  box.style.cssText='position:fixed;inset:0;z-index:60;background:#0D1B30;display:flex;flex-direction:column;padding:16px;gap:12px';
+  box.innerHTML='<div style="color:#fff;text-align:center;font-weight:800;border-bottom:2px solid #D4AF37;padding-bottom:10px">تم حفظ الكتاب</div>'+
+  '<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><img alt="صورة الكتاب" src="'+url+'" style="max-width:100%;max-height:100%;border-radius:6px"></div>'+
+  '<button class="bg-gold text-navy font-extrabold rounded-xl py-3">حفظ في الاستوديو</button>'+
+  '<button style="color:#fff;border:1px solid #D4AF37;border-radius:12px;padding:10px">تنزيل الصورة</button>'+
+  '<button style="color:#cbd5e1;padding:6px">إغلاق</button>';
+  const [s,dl,x]=box.querySelectorAll('button');
   s.onclick=()=>navigator.canShare&&navigator.canShare({files:[file]})?navigator.share({files:[file]}).catch(()=>{}):a.click();
+  dl.onclick=()=>a.click();
   x.onclick=()=>box.remove(); document.body.appendChild(box);
 }
+let wtLast={sig:'',n:0};
+const wtSig=()=>{saveStateToStorage(false); const s=JSON.parse(localStorage.getItem(STORAGE_KEY_STATE)); delete s.numberAr; delete s.numberEn; return JSON.stringify([s,$('wtDir').value,$('wtPhone').value,wtTemplate,wtPhoto]);};
 async function wtSaveLetter(){
   const btn=$('wtSave'); btn.disabled=true;
   try{
@@ -1125,10 +1132,11 @@ async function wtSaveLetter(){
     const state=JSON.parse(localStorage.getItem(STORAGE_KEY_STATE));
     const person=$('inputRecipient').value.trim();
     if(!person) throw new Error('اكتب اسم الشخص أولاً');
-    const n=await wtRpc('wt_save',{r:{direction:$('wtDir').value,template:wtTemplate,person,phone:$('wtPhone').value,title:$('inputSubject').value,body:$('inputBody').value,photo:wtTemplate==='member'?wtPhoto:'',data:state}});
+    const sig=wtSig();
+    const n=sig===wtLast.sig?wtLast.n:await wtRpc('wt_save',{r:{direction:$('wtDir').value,template:wtTemplate,person,phone:$('wtPhone').value,title:$('inputSubject').value,body:$('inputBody').value,photo:wtTemplate==='member'?wtPhoto:'',data:state}});
     $('inputNumberAr').value='م.ر / '+toAr(String(n)); $('inputNumberEn').value='M.R / '+n;
     syncAll(); saveStateToStorage(false);
-    showToast('تم الحفظ برقم '+n);
+    wtLast={sig,n}; showToast('تم الحفظ برقم '+n);
     try{ await wtImage('كتاب-'+n+'.png'); }catch(e){ alert('حُفظ الكتاب برقم '+n+' لكن تعذر إنشاء الصورة. استخدم الطباعة.'); }
   }catch(e){ alert(e.message); }
   btn.disabled=false;
@@ -1150,7 +1158,7 @@ async function wtOpen(id){
     localStorage.setItem(STORAGE_KEY_STATE,JSON.stringify(l.data));
     loadSavedData(); wtTemplate=l.template||''; wtPhoto=l.photo||'';
     $('wtDir').value=l.direction; $('wtPhone').value=l.phone||'';
-    syncAll(); wtShowPhoto(); wtLinks(); showToast('فُتح الكتاب رقم '+l.number);
+    syncAll(); wtShowPhoto(); wtLinks(); wtLast={sig:wtSig(),n:l.number}; showToast('فُتح الكتاب رقم '+l.number);
   }catch(e){ alert(e.message); }
 }
 // تنظيف القيم القديمة المحفوظة في المتصفح
@@ -1160,6 +1168,19 @@ $('uploadStamp').addEventListener('change',()=>setTimeout(wtShowPhoto,800));
 document.querySelector('[data-tab="tabArchive"]').addEventListener('click',wtLoad);
 $('wtSearch').addEventListener('input',wtRender);
 wtLinks();
+// تقويم عند الضغط على خانتي التاريخ
+['inputDateAr','inputDateEn'].forEach(id=>{
+  const t=$(id), wrap=document.createElement('div'), cal=document.createElement('input');
+  wrap.style.position='relative'; t.parentNode.insertBefore(wrap,t); wrap.appendChild(t); t.readOnly=true;
+  cal.type='date'; cal.setAttribute('aria-label','اختر التاريخ'); cal.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer';
+  wrap.appendChild(cal);
+  cal.addEventListener('click',()=>{ const m=toEn(t.value).match(/(\d+)\D+(\d+)\D+(\d{4})/); if(m&&!cal.value) cal.value=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'); try{cal.showPicker()}catch(e){} });
+  cal.addEventListener('change',e=>{
+    e.stopPropagation(); if(!cal.value) return;
+    const [y,mo,d]=cal.value.split('-'), en=d+' / '+mo+' / '+y;
+    $('inputDateEn').value=en; $('inputDateAr').value=toAr(en); syncAll(); saveStateToStorage(false); cal.value='';
+  });
+});
 </script>
 </body>
 </html>
