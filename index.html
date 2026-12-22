@@ -639,27 +639,28 @@
                         </ul>
                     </div>
 
-                    <!-- Bottom Left: President Block + Signature + Stamp (positions fixed as in the reference letter) -->
+                    <!-- Bottom Left: Stamp with the signature over it, then name, title and green Arabic date (official letter layout) -->
                     <div class="relative text-center" style="width:235px;">
-                        <div id="docPresidentName" class="font-extrabold text-[19px] text-slate-900 leading-tight">
-                            عباس محمد الزماط
-                        </div>
-                        <div id="docPresidentTitle" class="font-bold text-[17px] text-slate-900 mb-1">
-                            رئيس مؤسسة درع الوطن
-                        </div>
-                        <div class="relative" style="width:235px; height:150px;">
-                            <!-- Official circular stamp (right of signature, overlapping its end) -->
-                            <div id="stampContainer" class="absolute pointer-events-none flex items-center justify-center" style="left:197px; top:-18px; width:165px; height:165px; opacity:.9; transform: translate(0px, 0px) rotate(-10deg);">
+                        <div class="relative" style="width:235px; height:165px;">
+                            <!-- Official circular stamp (centered) -->
+                            <div id="stampContainer" class="absolute pointer-events-none flex items-center justify-center" style="left:0; right:0; margin:0 auto; top:0; width:165px; height:165px; opacity:.9; transform: translate(0px, 0px) rotate(-10deg);">
                                 <img id="docStampImg" src="" alt="الختم الرسمي" class="hidden w-full h-full object-contain blend-multiply">
                                 <svg id="docStampSvg" viewBox="0 0 220 220" class="hidden w-full h-full"></svg>
                             </div>
-                            <!-- Green signature (image already contains the green date) -->
-                            <div id="signatureContainer" class="absolute z-10 flex flex-col items-center" style="left:28px; top:10px; transform: translate(0px, 0px);">
+                            <!-- Signature drawn over the stamp -->
+                            <div id="signatureContainer" class="absolute z-10 flex flex-col items-center justify-center" style="left:0; right:0; top:0; bottom:0; transform: translate(0px, 0px);">
                                 <img id="docSignatureImg" src="" alt="التوقيع" class="hidden object-contain" style="width:172px; height:auto;">
                                 <svg id="docSignatureSvg" viewBox="0 0 220 72" class="hidden w-[150px] h-[52px]"></svg>
-                                <div id="docGreenDate" class="blend-multiply" dir="rtl" style="display:block; font-family:'Playpen Sans Arabic','Cairo',cursive; font-weight:600; font-size:21px; line-height:1.1; color:#16734E; margin-top:2px; white-space:nowrap; transform: rotate(-3deg);">٢١ / ١٢ / ٢٠٢٦</div>
                             </div>
                         </div>
+                        <div id="docPresidentName" class="font-extrabold text-[19px] text-slate-900 leading-tight">
+                            عباس محمد الزماط
+                        </div>
+                        <div id="docPresidentTitle" class="font-bold text-[17px] text-slate-900">
+                            رئيس مؤسسة درع الوطن
+                        </div>
+                        <!-- Green date (Arabic only) under the title -->
+                        <div id="docGreenDate" class="blend-multiply" dir="rtl" style="display:block; font-family:'Playpen Sans Arabic','Cairo',cursive; font-weight:600; font-size:21px; line-height:1.2; color:#16734E; margin-top:2px; white-space:nowrap;">٢١ / ١٢ / ٢٠٢٦</div>
                     </div>
                 </div>
                 <!-- Bottom Navy Blue Footer Bar with Gold Accent (Inside Frame) -->
@@ -998,7 +999,8 @@
                 sigY: $('inputSigY').value,
                 toggleSignature: $('toggleSignature').checked,
                 toggleSigMultiply: $('toggleSigMultiply').checked,
-                toggleGreenDate: $('toggleGreenDate').checked
+                toggleGreenDate: $('toggleGreenDate').checked,
+                layout: 2
             };
             localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state));
             if (notify) showToast('تم حفظ جميع التغييرات والصور محلياً');
@@ -1038,13 +1040,14 @@
                 if (s.logoSize !== undefined) $('inputLogoSize').value = s.logoSize;
                 if (s.stampSize !== undefined) $('inputStampSize').value = s.stampSize;
                 if (s.stampOpacity !== undefined) $('inputStampOpacity').value = s.stampOpacity;
-                if (s.stampX !== undefined) $('inputStampX').value = s.stampX;
-                if (s.stampY !== undefined) $('inputStampY').value = s.stampY;
+                // offsets saved for the previous arrangement are ignored (new arrangement starts centered)
+                if (s.layout === 2 && s.stampX !== undefined) $('inputStampX').value = s.stampX;
+                if (s.layout === 2 && s.stampY !== undefined) $('inputStampY').value = s.stampY;
                 if (typeof s.toggleStamp === 'boolean') $('toggleStamp').checked = s.toggleStamp;
                 if (typeof s.toggleStampMultiply === 'boolean') $('toggleStampMultiply').checked = s.toggleStampMultiply;
                 if (s.sigSize !== undefined) $('inputSigSize').value = s.sigSize;
-                if (s.sigX !== undefined) $('inputSigX').value = s.sigX;
-                if (s.sigY !== undefined) $('inputSigY').value = s.sigY;
+                if (s.layout === 2 && s.sigX !== undefined) $('inputSigX').value = s.sigX;
+                if (s.layout === 2 && s.sigY !== undefined) $('inputSigY').value = s.sigY;
                 if (typeof s.toggleSignature === 'boolean') $('toggleSignature').checked = s.toggleSignature;
                 if (typeof s.toggleSigMultiply === 'boolean') $('toggleSigMultiply').checked = s.toggleSigMultiply;
                 if (typeof s.toggleGreenDate === 'boolean') $('toggleGreenDate').checked = s.toggleGreenDate;
